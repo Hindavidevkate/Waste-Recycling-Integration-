@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import './RecyclerLayout.css';
+import API from '../../services/api';
 
 const Dashboard = () => {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
-  const user = JSON.parse(localStorage.getItem('user'));
 
   useEffect(() => {
     const fetchStats = async () => {
+      const token = sessionStorage.getItem('token');
+      if (!token) return;
       try {
-        const res = await axios.get(`http://localhost:5000/api/recyclers/stats/${user.id}`);
+        const res = await API.get('/recyclers/stats', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
         setStats(res.data);
       } catch (err) {
         console.error(err);
@@ -19,7 +21,7 @@ const Dashboard = () => {
       }
     };
     fetchStats();
-  }, [user.id]);
+  }, []);
 
   if (loading) return <div>Loading Dashboard...</div>;
 

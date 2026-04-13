@@ -1,16 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import API from '../../services/api';
 import './RecyclerLayout.css';
 
 const InventoryManagement = () => {
     const [inventory, setInventory] = useState([]);
     const [loading, setLoading] = useState(true);
-    const user = JSON.parse(localStorage.getItem('user'));
+    const user = JSON.parse(sessionStorage.getItem('user'));
+    const token = sessionStorage.getItem('token');
 
     useEffect(() => {
         const fetchInventory = async () => {
+            if (!token) return;
             try {
-                const res = await axios.get(`http://localhost:5000/api/recyclers/inventory/${user.id}`);
+                const res = await API.get('/recyclers/inventory', {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
                 setInventory(res.data);
             } catch (err) {
                 console.error(err);
@@ -19,7 +23,7 @@ const InventoryManagement = () => {
             }
         };
         fetchInventory();
-    }, [user.id]);
+    }, [token]);
 
     return (
         <div className="inventory">

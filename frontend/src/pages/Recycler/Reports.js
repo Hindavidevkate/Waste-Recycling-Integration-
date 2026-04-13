@@ -1,22 +1,25 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import './RecyclerLayout.css';
+import API from '../../services/api';
 
 const Reports = () => {
     const [stats, setStats] = useState(null);
-    const user = JSON.parse(localStorage.getItem('user'));
+    const user = JSON.parse(sessionStorage.getItem('user'));
+    const token = sessionStorage.getItem('token');
 
     useEffect(() => {
         const fetchStats = async () => {
+            if (!user || !token) return;
             try {
-                const res = await axios.get(`http://localhost:5000/api/recyclers/stats/${user.id}`);
+                const res = await API.get('/recyclers/stats', {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
                 setStats(res.data);
             } catch (err) {
                 console.error(err);
             }
         };
         fetchStats();
-    }, [user.id]);
+    }, [user?.id, token]);
 
     return (
         <div className="reports">

@@ -10,12 +10,16 @@ const BrowseWaste = () => {
     const [loading, setLoading] = useState(true);
     const [filters, setFilters] = useState({ wasteType: '', quantity: '', location: '' });
     const [offerData, setOfferData] = useState({ price: '', message: '', activeId: null });
-    const user = JSON.parse(localStorage.getItem('user'));
+    const user = JSON.parse(sessionStorage.getItem('user'));
 
     const fetchListings = React.useCallback(async () => {
         setLoading(true);
+        const token = sessionStorage.getItem('token');
         try {
-            const res = await API.get('/recyclers/listings', { params: filters });
+            const res = await API.get('/recyclers/listings', {
+                params: filters,
+                headers: { Authorization: `Bearer ${token}` }
+            });
             setListings(res.data);
         } catch (err) {
             console.error(err);
@@ -30,8 +34,11 @@ const BrowseWaste = () => {
 
     const handleDirectAccept = async (id) => {
         if (!window.confirm('Are you sure you want to accept this waste directly?')) return;
+        const token = sessionStorage.getItem('token');
         try {
-            await API.patch(`/pickups/${id}/direct-accept`);
+            await API.patch(`/pickups/${id}/direct-accept`, {}, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
             alert('Listing accepted successfully! Now select a transporter.');
             navigate(`/recycler/select-transporter/${id}`);
         } catch (err) {
@@ -44,11 +51,14 @@ const BrowseWaste = () => {
             alert('Please enter your offer price');
             return;
         }
+        const token = sessionStorage.getItem('token');
         try {
             await API.post(`/recyclers/offer/${id}`, {
-                recyclerId: user.userId,
+                recyclerId: user?.id,
                 price: offerData.price,
                 message: offerData.message
+            }, {
+                headers: { Authorization: `Bearer ${token}` }
             });
             alert('Offer submitted successfully! Waiting for Producer approval.');
             setOfferData({ price: '', message: '', activeId: null });

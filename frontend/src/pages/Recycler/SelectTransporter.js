@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import API from '../../services/api';
 import { Truck, Star, MapPin, CheckCircle, Package } from 'lucide-react';
@@ -11,14 +11,10 @@ const SelectTransporter = () => {
     const [loading, setLoading] = useState(true);
     const [pickup, setPickup] = useState(null);
 
-    useEffect(() => {
-        fetchData();
-    }, [id]);
-
-    const fetchData = async () => {
+    const fetchData = useCallback(async () => {
         setLoading(true);
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             const [transRes, pickupRes] = await Promise.all([
                 API.get('/transporters', { headers: { Authorization: `Bearer ${token}` } }),
                 API.get('/pickups', { headers: { Authorization: `Bearer ${token}` } })
@@ -32,12 +28,16 @@ const SelectTransporter = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [id]);
+
+    useEffect(() => {
+        fetchData();
+    }, [fetchData]);
 
     const handleAssign = async (transporterId) => {
         if (!window.confirm('Assign this transporter to your collection?')) return;
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             await API.patch(`/pickups/${id}/assign-transporter`, { transporterId }, {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -101,10 +101,11 @@ const SelectTransporter = () => {
 
                         <button
                             onClick={() => handleAssign(trans._id)}
-                            className="btn-premium"
+                            className={`btn-premium ${(!trans.vehicleNumber || !trans.vehicleType) ? 'opacity-50 cursor-not-allowed' : ''}`}
                             style={{ width: '100%', marginTop: 'auto' }}
+                            disabled={!trans.vehicleNumber || !trans.vehicleType}
                         >
-                            <CheckCircle size={18} /> Select Transporter
+                            <CheckCircle size={18} /> {(!trans.vehicleNumber || !trans.vehicleType) ? 'Vehicle Details Missing' : 'Select Transporter'}
                         </button>
                     </div>
                 ))}

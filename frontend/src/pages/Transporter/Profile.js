@@ -22,7 +22,7 @@ const Profile = () => {
 
     const fetchProfile = async () => {
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             const res = await API.get('/auth/me', {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -50,8 +50,8 @@ const Profile = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            const token = localStorage.getItem('token');
-            const user = JSON.parse(localStorage.getItem('user'));
+            const token = sessionStorage.getItem('token');
+            const user = JSON.parse(sessionStorage.getItem('user'));
             await API.put(`/admin/users/${user.id}`, formData, {
                 headers: { Authorization: `Bearer ${token}` }
             });

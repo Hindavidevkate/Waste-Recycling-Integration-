@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, CheckCheck } from 'lucide-react';
+import { Bell, CheckCheck, Inbox, Clock, CheckCircle2 } from 'lucide-react';
 import API from '../../services/api';
-import '../Producer/ProducerLayout.css';
 
 const Notifications = () => {
     const [notifications, setNotifications] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         fetchNotifications();
@@ -12,23 +12,25 @@ const Notifications = () => {
 
     const fetchNotifications = async () => {
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             const res = await API.get('/notifications', {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setNotifications(res.data);
+            setLoading(false);
         } catch (err) {
-            console.error(err);
+            console.error('Error fetching notifications:', err);
+            setLoading(false);
         }
     };
 
     const markAsRead = async (id) => {
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             await API.put(`/notifications/${id}/read`, {}, {
                 headers: { Authorization: `Bearer ${token}` }
             });
-            fetchNotifications();
+            setNotifications(notifications.map(n => n._id === id ? { ...n, read: true } : n));
         } catch (err) {
             console.error(err);
         }
@@ -36,62 +38,89 @@ const Notifications = () => {
 
     const markAllAsRead = async () => {
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             await API.put('/notifications/read-all', {}, {
                 headers: { Authorization: `Bearer ${token}` }
             });
-            fetchNotifications();
+            setNotifications(notifications.map(n => ({ ...n, read: true })));
         } catch (err) {
             console.error(err);
         }
     };
 
+    if (loading) return (
+        <div className="flex items-center justify-center min-h-[400px]">
+            <div className="w-12 h-12 border-4 border-eco-200 border-t-eco-600 rounded-full animate-spin"></div>
+        </div>
+    );
+
     return (
-        <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
-                <h1 style={{ color: 'white', margin: 0 }}>Notifications</h1>
-                <button onClick={markAllAsRead} className="btn-primary">
-                    <CheckCheck size={16} style={{ display: 'inline', marginRight: '5px' }} />
-                    Mark All Read
-                </button>
+        <div className="max-w-4xl mx-auto space-y-8 animate-fade-in pb-20">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h1 className="text-3xl font-bold text-gray-900">Notifications</h1>
+                    <p className="text-gray-500 mt-1">Stay updated with your recycling activities and offers.</p>
+                </div>
+                {notifications.some(n => !n.read) && (
+                    <button
+                        onClick={markAllAsRead}
+                        className="flex items-center gap-2 px-6 py-2.5 bg-white border border-gray-100 rounded-xl text-sm font-bold text-gray-600 hover:bg-eco-50 hover:text-eco-600 hover:border-eco-100 transition-all shadow-sm"
+                    >
+                        <CheckCheck size={18} />
+                        Mark All as Read
+                    </button>
+                )}
             </div>
 
             {notifications.length === 0 ? (
-                <div className="form-section">
-                    <p style={{ color: 'rgba(255,255,255,0.8)' }}>No notifications yet.</p>
+                <div className="bg-white rounded-[32px] p-20 text-center border border-gray-100 shadow-sm">
+                    <div className="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6 text-gray-300">
+                        <Inbox size={40} />
+                    </div>
+                    <h2 className="text-2xl font-bold text-gray-900 mb-2">All clear!</h2>
+                    <p className="text-gray-500 max-w-sm mx-auto">You don't have any notifications at the moment. We'll let you know when something important happens.</p>
                 </div>
             ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                <div className="space-y-4">
                     {notifications.map(notif => (
                         <div
                             key={notif._id}
-                            style={{
-                                background: notif.read ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.2)',
-                                padding: '20px',
-                                borderRadius: '12px',
-                                border: `1px solid ${notif.read ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.3)'}`,
-                                cursor: 'pointer'
-                            }}
+                            className={`group relative p-6 rounded-[24px] border transition-all duration-300 cursor-pointer overflow-hidden ${notif.read
+                                ? 'bg-white border-gray-50'
+                                : 'bg-white border-eco-100 shadow-md shadow-eco-600/5 ring-1 ring-eco-50'
+                                }`}
                             onClick={() => !notif.read && markAsRead(notif._id)}
                         >
-                            <div style={{ display: 'flex', alignItems: 'start', gap: '15px' }}>
-                                <Bell size={20} color="white" />
-                                <div style={{ flex: 1 }}>
-                                    <p style={{ color: 'white', margin: '0 0 5px 0', fontWeight: notif.read ? 'normal' : 'bold' }}>
-                                        {notif.message}
-                                    </p>
-                                    <p style={{ color: 'rgba(255,255,255,0.7)', margin: 0, fontSize: '12px' }}>
-                                        {new Date(notif.createdAt).toLocaleString()}
-                                    </p>
+                            {!notif.read && (
+                                <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-eco-600" />
+                            )}
+
+                            <div className="flex items-start gap-4">
+                                <div className={`p-3 rounded-2xl ${notif.read ? 'bg-gray-50 text-gray-400' : 'bg-eco-50 text-eco-600'}`}>
+                                    {notif.type === 'offer' ? <CheckCircle2 size={24} /> : <Bell size={24} />}
                                 </div>
-                                {!notif.read && (
-                                    <div style={{
-                                        width: '10px',
-                                        height: '10px',
-                                        borderRadius: '50%',
-                                        background: '#4CAF50'
-                                    }} />
-                                )}
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex items-center justify-between mb-1">
+                                        <p className={`text-base truncate ${notif.read ? 'text-gray-600' : 'text-gray-900 font-bold'}`}>
+                                            {notif.message}
+                                        </p>
+                                        {!notif.read && (
+                                            <span className="w-2.5 h-2.5 bg-eco-600 rounded-full ring-4 ring-eco-50 ml-4 shrink-0" />
+                                        )}
+                                    </div>
+                                    <div className="flex items-center gap-4 text-[11px] font-bold uppercase tracking-widest text-gray-400">
+                                        <span className="flex items-center gap-1.5">
+                                            <Clock size={12} />
+                                            {new Date(notif.createdAt).toLocaleDateString() === new Date().toLocaleDateString()
+                                                ? new Date(notif.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                                                : new Date(notif.createdAt).toLocaleDateString()
+                                            }
+                                        </span>
+                                        <span className="bg-gray-50 px-2 py-0.5 rounded text-gray-400">
+                                            {notif.type || 'System'}
+                                        </span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     ))}

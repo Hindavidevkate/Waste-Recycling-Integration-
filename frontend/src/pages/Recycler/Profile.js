@@ -2,7 +2,7 @@ import React from 'react';
 import './RecyclerLayout.css';
 
 const Profile = () => {
-    const user = JSON.parse(localStorage.getItem('user'));
+    const user = JSON.parse(sessionStorage.getItem('user'));
 
     return (
         <div className="profile">

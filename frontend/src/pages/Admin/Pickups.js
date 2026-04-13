@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import API from '../../services/api';
-import { Eye, Check, X } from 'lucide-react';
+import { Eye } from 'lucide-react';
 
 const PickupsPage = () => {
     const [pickups, setPickups] = useState([]);
@@ -11,7 +11,7 @@ const PickupsPage = () => {
 
     const fetchPickups = async () => {
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             const res = await API.get('/pickups/all', {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -21,21 +21,6 @@ const PickupsPage = () => {
         }
     };
 
-    const updateStatus = async (id, status) => {
-        try {
-            // We'll need an endpoint to update status. Assuming PUT /pickups/:id/status exists or we add it.
-            // For now, assuming /pickups/:id with body { status }
-            const token = localStorage.getItem('token');
-            // Actually the backend/models/Pickup.js doesn't have a specific update route revealed in snippet,
-            // but typically it's needed. I'll rely on the existing /pickups/:id or /admin/pickups/:id if I created one.
-            // Wait, I haven't verified if there is a route to update pickup status for admin.
-            // I should probably add one in admin.js or check temp.js
-            console.log("Update status", id, status);
-            // Implement after checking backend capabilities
-        } catch (err) {
-            console.error(err);
-        }
-    };
 
     return (
         <div>
@@ -65,7 +50,7 @@ const PickupsPage = () => {
                                 </td>
                                 <td>{new Date(p.date).toLocaleDateString()}</td>
                                 <td>
-                                    <button className="action-btn" title="View Details"><Eye size={18} /></button>
+                                    <button className="action-btn" onClick={() => alert(`Pickup ID: ${p._id}\nWaste Type: ${p.wasteType}\nStatus: ${p.status}`)} title="View Details"><Eye size={18} /></button>
                                 </td>
                             </tr>
                         ))}

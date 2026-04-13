@@ -1,16 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import API from '../../services/api';
 import './RecyclerLayout.css';
 
 const ProcurementHistory = () => {
     const [history, setHistory] = useState([]);
     const [loading, setLoading] = useState(true);
-    const user = JSON.parse(localStorage.getItem('user'));
+    const user = JSON.parse(sessionStorage.getItem('user'));
+    const token = sessionStorage.getItem('token');
 
     useEffect(() => {
         const fetchHistory = async () => {
+            if (!token) return;
             try {
-                const res = await axios.get(`http://localhost:5000/api/recyclers/shipments/${user.id}`);
+                const res = await API.get('/recyclers/shipments', {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
                 // Filter for completed only for history
                 setHistory(res.data.filter(s => s.status === 'completed'));
             } catch (err) {
@@ -20,7 +24,7 @@ const ProcurementHistory = () => {
             }
         };
         fetchHistory();
-    }, [user.id]);
+    }, [token]);
 
     return (
         <div className="procurement-history">

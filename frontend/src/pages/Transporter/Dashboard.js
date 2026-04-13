@@ -22,7 +22,7 @@ const Dashboard = () => {
 
     const fetchStats = async () => {
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             const res = await API.get('/transporters/earnings', {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -34,7 +34,7 @@ const Dashboard = () => {
 
     const fetchActiveJobs = async () => {
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             const res = await API.get('/transporters/jobs/my-jobs', {
                 headers: { Authorization: `Bearer ${token}` }
             });

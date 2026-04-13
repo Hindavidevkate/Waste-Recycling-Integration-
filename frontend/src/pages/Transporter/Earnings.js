@@ -17,7 +17,7 @@ const Earnings = () => {
 
     const fetchEarnings = async () => {
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             const statsRes = await API.get('/transporters/earnings', {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -68,9 +68,9 @@ const Earnings = () => {
                         <tbody>
                             {payments.map(p => (
                                 <tr key={p._id}>
-                                    <td>{new Date(p.paymentDate).toLocaleDateString()}</td>
-                                    <td>{p.userId?.name || 'Producer'}</td>
-                                    <td>₹{p.price}</td>
+                                    <td>{new Date(p.transporterPaymentDate).toLocaleDateString()}</td>
+                                    <td>{p.buyerId?.name || 'Recycler'}</td>
+                                    <td>₹{p.transporterPaymentAmount}</td>
                                     <td><span className="badge badge-completed">Paid</span></td>
                                 </tr>
                             ))}

@@ -11,7 +11,7 @@ const Complaints = () => {
 
     const fetchComplaints = async () => {
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             const res = await API.get('/complaints', {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -23,7 +23,7 @@ const Complaints = () => {
 
     const resolveComplaint = async (id, status) => {
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             await API.put(`/complaints/${id}/resolve`, { status, adminResponse: 'Resolved by Admin' }, {
                 headers: { Authorization: `Bearer ${token}` }
             });

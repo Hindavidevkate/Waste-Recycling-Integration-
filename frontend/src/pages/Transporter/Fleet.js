@@ -16,7 +16,7 @@ const Fleet = () => {
 
     const fetchVehicles = React.useCallback(async () => {
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             const res = await API.get('/vehicles', {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -33,7 +33,7 @@ const Fleet = () => {
     const handleSublimit = async (e) => {
         e.preventDefault();
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             await API.post('/vehicles', formData, {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -55,7 +55,7 @@ const Fleet = () => {
     const deleteVehicle = async (id) => {
         if (!window.confirm('Are you sure you want to delete this vehicle?')) return;
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             await API.delete(`/vehicles/${id}`, {
                 headers: { Authorization: `Bearer ${token}` }
             });

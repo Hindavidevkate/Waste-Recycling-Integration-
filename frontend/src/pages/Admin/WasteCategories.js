@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import API from '../../services/api';
-import { Plus, Edit, Trash2 } from 'lucide-react';
+import { Edit, Trash2 } from 'lucide-react';
 
 const WasteCategories = () => {
     const [categories, setCategories] = useState([]);
@@ -23,7 +23,7 @@ const WasteCategories = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             if (editingId) {
                 await API.put(`/waste-categories/${editingId}`, formData, {
                     headers: { Authorization: `Bearer ${token}` }
@@ -49,7 +49,7 @@ const WasteCategories = () => {
     const handleDelete = async (id) => {
         if (!window.confirm("Delete this category?")) return;
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             await API.delete(`/waste-categories/${id}`, {
                 headers: { Authorization: `Bearer ${token}` }
             });

@@ -15,7 +15,7 @@ const BrowseJobs = () => {
 
     const fetchJobs = React.useCallback(async () => {
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             const params = new URLSearchParams();
             Object.keys(filters).forEach(key => {
                 if (filters[key]) params.append(key, filters[key]);
@@ -40,7 +40,7 @@ const BrowseJobs = () => {
 
     const handleAcceptJob = async (jobId) => {
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             await API.post(`/transporters/jobs/${jobId}/accept`, {}, {
                 headers: { Authorization: `Bearer ${token}` }
             });

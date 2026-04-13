@@ -14,7 +14,7 @@ const MyJobs = () => {
 
     const fetchJobs = React.useCallback(async () => {
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             const res = await API.get('/transporters/jobs/my-jobs', {
                 headers: { Authorization: `Bearer ${token}` }
             });
@@ -30,7 +30,7 @@ const MyJobs = () => {
 
     const updateStatus = async (jobId, status) => {
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             await API.put(`/transporters/jobs/${jobId}/status`,
                 { deliveryStatus: status },
                 { headers: { Authorization: `Bearer ${token}` } }
@@ -44,7 +44,7 @@ const MyJobs = () => {
 
     const submitProof = async () => {
         try {
-            const token = localStorage.getItem('token');
+            const token = sessionStorage.getItem('token');
             await API.post('/transporters/delivery-proof', {
                 pickupId: selectedJob._id,
                 ...proofData
