@@ -6,7 +6,7 @@ const Pickup = require("../models/Pickup");
 const Notification = require("../models/Notification");
 
 // Place a bid (Transporter only)
-router.post("/:pickupId", auth, authorize("transporter", "collector"), async (req, res) => {
+router.post("/:pickupId", auth, authorize("transporter"), async (req, res) => {
     try {
         const { price, message } = req.body;
         const bid = new Bid({

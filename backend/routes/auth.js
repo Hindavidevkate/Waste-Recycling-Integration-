@@ -24,7 +24,7 @@ router.post("/register", async (req, res) => {
     await user.save();
     const token = jwt.sign(
       { userId: user._id, role: user.role, name: user.name },
-      process.env.JWT_SECRET,
+      process.env.JWT_SECRET || 'your-secret-key-here',
       { expiresIn: "24h" }
     );
     res.status(201).json({
@@ -51,7 +51,7 @@ router.post("/login", async (req, res) => {
     }
     const token = jwt.sign(
       { userId: user._id, role: user.role, name: user.name },
-      process.env.JWT_SECRET,
+      process.env.JWT_SECRET || 'your-secret-key-here',
       { expiresIn: "24h" }
     );
     res.json({

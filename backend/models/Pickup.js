@@ -15,6 +15,10 @@ const pickupSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  mobileNumber: {
+    type: String,
+    default: 'Not Provided'
+  },
   wasteType: {
     type: String,
     required: true
@@ -76,7 +80,7 @@ const pickupSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'DeliveryProof'
   },
-  // Payment tracking
+  // Payment tracking (to Producer)
   paymentStatus: {
     type: String,
     enum: ['pending', 'processing', 'completed', 'failed'],
@@ -86,6 +90,22 @@ const pickupSchema = new mongoose.Schema({
     type: Number
   },
   paymentDate: {
+    type: Date
+  },
+  // Transporter Payment tracking
+  isTransporterPaid: {
+    type: Boolean,
+    default: false
+  },
+  transporterPaymentStatus: {
+    type: String,
+    enum: ['pending', 'processing', 'completed', 'failed'],
+    default: 'pending'
+  },
+  transporterPaymentAmount: {
+    type: Number
+  },
+  transporterPaymentDate: {
     type: Date
   }
 }, { timestamps: true });

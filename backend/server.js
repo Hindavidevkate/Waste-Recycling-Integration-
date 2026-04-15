@@ -26,6 +26,7 @@ app.use("/api/reviews", require("./routes/reviews"));
 app.use("/api/transporters", require("./routes/transporters"));
 app.use("/api/vehicles", require("./routes/vehicles"));
 app.use("/api/recyclers", require("./routes/recyclers"));
+app.use("/api/payments", require("./routes/payments"));
 
 // MongoDB Connection
 mongoose.connect(process.env.MONGO_URI)

@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { auth, authorize } = require('../middleware/auth');
 const Vehicle = require('../models/Vehicle');
+const User = require('../models/User');
 
 // Add new vehicle
 router.post('/', auth, authorize('transporter'), async (req, res) => {
@@ -25,6 +26,16 @@ router.post('/', auth, authorize('transporter'), async (req, res) => {
         });
 
         await vehicle.save();
+
+        // Also update the transporter's primary profile with these details if it's their first vehicle
+        await User.findByIdAndUpdate(req.user.userId, {
+            $set: {
+                vehicleType: vehicle.vehicleType,
+                vehicleNumber: vehicle.vehicleNumber,
+                capacity: vehicle.capacity
+            }
+        });
+
         res.status(201).json(vehicle);
     } catch (err) {
         res.status(500).json({ message: err.message });

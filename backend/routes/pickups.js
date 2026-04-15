@@ -1,4 +1,4 @@
-// backend/routes/temp.js
+// backend/routes/pickups.js
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
@@ -34,7 +34,7 @@ const upload = multer({
 // Create pickup with images
 router.post('/', auth, upload.array('images', 5), async (req, res) => {
   try {
-    const { name, address, wasteType, date, description, estimatedWeight, price } = req.body;
+    const { name, address, mobileNumber, wasteType, date, description, estimatedWeight, price } = req.body;
 
     const images = req.files ? req.files.map(file => `/uploads/waste-images/${file.filename}`) : [];
 
@@ -42,6 +42,7 @@ router.post('/', auth, upload.array('images', 5), async (req, res) => {
       userId: req.user.userId,
       name,
       address,
+      mobileNumber,
       wasteType,
       date,
       description,
@@ -160,11 +161,6 @@ router.patch('/:id/assign-transporter', auth, async (req, res) => {
     }
 
     pickup.transporterId = transporterId;
-    // Status stays awaiting-transport until transporter accepts, 
-    // or we can set it to 'accepted' immediately if the flow is direct.
-    // Based on user thought "transporter take request", let's keep it as awaiting-transport
-    // but with a transporterId assigned so the transporter sees it in "My Jobs" or similar.
-
     await pickup.save();
 
     res.json({ message: 'Transporter assigned successfully!', pickup });

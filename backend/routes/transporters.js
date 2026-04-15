@@ -210,16 +210,17 @@ router.get('/earnings', auth, authorize('transporter'), async (req, res) => {
     try {
         const pickups = await Pickup.find({
             transporterId: req.user.userId,
-            status: 'completed'
+            status: 'completed',
+            isTransporterPaid: true
         });
 
-        const totalEarnings = pickups.reduce((sum, p) => sum + (p.price || 0), 0);
+        const totalEarnings = pickups.reduce((sum, p) => sum + (p.transporterPaymentAmount || 0), 0);
         const thisMonth = new Date();
         thisMonth.setDate(1);
         thisMonth.setHours(0, 0, 0, 0);
 
-        const monthlyPickups = pickups.filter(p => new Date(p.updatedAt) >= thisMonth);
-        const monthlyEarnings = monthlyPickups.reduce((sum, p) => sum + (p.price || 0), 0);
+        const monthlyPickups = pickups.filter(p => new Date(p.transporterPaymentDate) >= thisMonth);
+        const monthlyEarnings = monthlyPickups.reduce((sum, p) => sum + (p.transporterPaymentAmount || 0), 0);
 
         const user = await User.findById(req.user.userId);
 
@@ -241,10 +242,10 @@ router.get('/payments', auth, authorize('transporter'), async (req, res) => {
     try {
         const pickups = await Pickup.find({
             transporterId: req.user.userId,
-            paymentStatus: 'completed'
+            isTransporterPaid: true
         })
-            .populate('userId', 'name')
-            .sort({ paymentDate: -1 });
+            .populate('buyerId', 'name')
+            .sort({ transporterPaymentDate: -1 });
 
         res.json(pickups);
     } catch (err) {

@@ -1,12 +1,13 @@
 const express = require('express');
 const router = express.Router();
+const { auth } = require('../middleware/auth');
 const Pickup = require('../models/Pickup');
 const Inventory = require('../models/Inventory');
 const User = require('../models/User');
 const Offer = require('../models/Offer');
 
 // GET all available waste listings for recyclers to browse
-router.get('/listings', async (req, res) => {
+router.get('/listings', auth, async (req, res) => {
     try {
         const { wasteType, quantity, location } = req.query;
         let query = { status: 'pending', buyerId: null };
@@ -22,10 +23,12 @@ router.get('/listings', async (req, res) => {
     }
 });
 
+
 // POST a purchase offer for a listing
-router.post('/offer/:id', async (req, res) => {
+router.post('/offer/:id', auth, async (req, res) => {
     try {
-        const { recyclerId, price, message } = req.body;
+        const { price, message } = req.body;
+        const recyclerId = req.user.userId;
         const pickup = await Pickup.findById(req.params.id);
 
         if (!pickup) return res.status(404).json({ message: 'Listing not found' });
@@ -45,10 +48,10 @@ router.post('/offer/:id', async (req, res) => {
     }
 });
 
-// GET incoming shipments for a specific recycler
-router.get('/shipments/:recyclerId', async (req, res) => {
+// GET incoming shipments for the authenticated recycler
+router.get('/shipments', auth, async (req, res) => {
     try {
-        const shipments = await Pickup.find({ buyerId: req.params.recyclerId })
+        const shipments = await Pickup.find({ buyerId: req.user.userId })
             .populate('userId', 'name address')
             .populate('transporterId', 'name phone');
         res.json(shipments);
@@ -58,9 +61,10 @@ router.get('/shipments/:recyclerId', async (req, res) => {
 });
 
 // PATCH quality inspection and acceptance/rejection
-router.patch('/inspect/:id', async (req, res) => {
+router.patch('/inspect/:id', auth, async (req, res) => {
     try {
-        const { quality, notes, recyclerId } = req.body;
+        const { quality, notes } = req.body;
+        const recyclerId = req.user.userId;
         const pickup = await Pickup.findById(req.params.id);
 
         if (!pickup) return res.status(404).json({ message: 'Shipment not found' });
@@ -90,10 +94,10 @@ router.patch('/inspect/:id', async (req, res) => {
     }
 });
 
-// GET inventory for a recycler
-router.get('/inventory/:recyclerId', async (req, res) => {
+// GET inventory for the authenticated recycler
+router.get('/inventory', auth, async (req, res) => {
     try {
-        const inventory = await Inventory.find({ recyclerId: req.params.recyclerId });
+        const inventory = await Inventory.find({ recyclerId: req.user.userId });
         res.json(inventory);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -101,9 +105,9 @@ router.get('/inventory/:recyclerId', async (req, res) => {
 });
 
 // GET stats for dashboard
-router.get('/stats/:recyclerId', async (req, res) => {
+router.get('/stats', auth, async (req, res) => {
     try {
-        const recyclerId = req.params.recyclerId;
+        const recyclerId = req.user.userId;
         const shipments = await Pickup.countDocuments({ buyerId: recyclerId });
         const pendingShipments = await Pickup.countDocuments({ buyerId: recyclerId, deliveryStatus: { $ne: 'delivered' } });
         const inventory = await Inventory.find({ recyclerId });

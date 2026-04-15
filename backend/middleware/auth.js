@@ -9,10 +9,12 @@ const auth = (req, res, next) => {
       return res.status(401).json({ message: 'No token, authorization denied' });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key-here');
+    const secret = process.env.JWT_SECRET || 'your-secret-key-here';
+    const decoded = jwt.verify(token, secret);
     req.user = decoded;
     next();
   } catch (err) {
+    console.error('JWT Verification Error:', err.message);
     res.status(401).json({ message: 'Token is not valid' });
   }
 };

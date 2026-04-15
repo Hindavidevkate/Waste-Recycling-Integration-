@@ -2,6 +2,34 @@ const express = require("express");
 const router = express.Router();
 const { auth, authorize } = require("../middleware/auth");
 const User = require("../models/User");
+const Pickup = require("../models/Pickup");
+const Bid = require("../models/Bid");
+const Complaint = require("../models/Complaint");
+
+// Get admin stats
+router.get("/stats", auth, authorize("admin"), async (req, res) => {
+    try {
+        const totalUsers = await User.countDocuments();
+        const totalRecyclers = await User.countDocuments({ role: 'recycler' });
+        const totalTransporters = await User.countDocuments({ role: 'transporter' });
+        const totalPickups = await Pickup.countDocuments();
+        const pendingPickups = await Pickup.countDocuments({ status: 'pending' });
+        const activeBids = await Bid.countDocuments({ status: 'pending' });
+        const pendingComplaints = await Complaint.countDocuments({ status: 'pending' });
+
+        res.json({
+            totalUsers,
+            totalRecyclers,
+            totalTransporters,
+            totalPickups,
+            pendingPickups,
+            activeBids,
+            pendingComplaints
+        });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
 
 // Get all users (with optional role filter)
 router.get("/users", auth, authorize("admin"), async (req, res) => {
@@ -31,11 +59,8 @@ router.put("/users/:id", auth, authorize("admin"), async (req, res) => {
         if (phone) user.phone = phone;
         if (address) user.address = address;
 
-        // Specific fields for Collector/Recycler that might be stored in 'address' or new fields
+        // Specific fields for Recycler that might be stored in 'address' or new fields
         // For now, we assume they might be added to the schema or just stored in existing fields.
-        // Since we didn't explicitly add 'area' or 'wasteTypes' to User schema, we might need to rely on 'address' or add them.
-        // However, for this task, 'address' can serve as 'area' for collector.
-
         await user.save();
         res.json({ message: "User updated successfully", user });
     } catch (err) {
